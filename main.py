@@ -68,6 +68,20 @@ CANDIDATES = [
         "Kale-for-toys swap is visual, but blaming Mrs Claus reads "
         "less warm than Santa owning the mess.",
     ),
+    (
+        "Sorry — the 1:40 reindeer union break ran long; I fed 8 sleigh teams oats.",
+        4,
+        "Union-break callback gives a concrete delay and Santa doing "
+        "the feeding is a warm own-the-mess turn, but 'teams oats' "
+        "lands softer than hand-wrapping the toys himself.",
+    ),
+    (
+        "Sorry — your 6-year-old's list said 'surprise me' at 11:59; I panicked, brought socks.",
+        4,
+        "'Surprise me' at 11:59 is a sharp, checkable deadline gag and "
+        "socks is a funny panic gift, but it explains a wrong present "
+        "more than the late arrival itself.",
+    ),
 ]
 
 # Regex markers for concrete specifics a judge can picture: clock times,
@@ -80,7 +94,7 @@ NAME_RE = re.compile(
 )
 OBJECT_RE = re.compile(
     r"\b(elves|toys|sleigh|ticket|trike|cookies|list|bike|map|kale|"
-    r"handwriting|nose)\b",
+    r"handwriting|nose|reindeer|oats|socks)\b",
     re.IGNORECASE,
 )
 
@@ -141,9 +155,39 @@ def main():
     best = scored[0]
     total, line, contrast, reason, specifics, specifics_list = best
 
+    # Strengthened winner validation: the shipped line must clear the
+    # gate AND the winner benchmark (at least 3 concrete specifics a
+    # judge can picture). Fail loudly with a clear reason instead of
+    # silently shipping a weak or invalid line.
+    if not (1 <= len(line) <= 140):
+        print(
+            f"Winning line failed length gate: {len(line)} chars "
+            f"(must be 1-140): {line!r}",
+            file=sys.stderr,
+        )
+        return 1
+    if specifics < 3:
+        print(
+            f"Winning line failed specifics benchmark: {specifics} "
+            f"specific(s) found {specifics_list} (need >= 3): {line!r}",
+            file=sys.stderr,
+        )
+        return 1
     if not is_valid(line):
         print("Winning line failed the gate check.", file=sys.stderr)
         return 1
+
+    # Show the top 3 so a human can audit that the winner honestly
+    # out-scored its nearest rivals, not just that it won.
+    print("Top 3 candidates:")
+    for rank, (t, cand_line, cand_contrast, _r, cand_specs, _sl) in enumerate(
+        scored[:3], start=1
+    ):
+        print(
+            f"  {rank}. score={t:.2f} specifics={cand_specs} "
+            f"contrast={cand_contrast}/5 chars={len(cand_line)} "
+            f"line={cand_line!r}"
+        )
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as fh:

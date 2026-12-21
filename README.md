@@ -15,9 +15,11 @@ can give at a door for a late Christmas delivery. It writes the line to
 
 ## What it does
 
-`main.py` drafts eight candidate one-liners, scores each one, and writes
+`main.py` drafts ten candidate one-liners, scores each one, and writes
 the winner to `/output/entry.txt`. The run is deterministic, uses only
-the Python standard library, and touches no network.
+the Python standard library, and touches no network. On each run it
+prints the top 3 candidates with their scores so the winner can be
+audited against its nearest rivals.
 
 ## Mechanism
 
@@ -34,7 +36,10 @@ Each candidate is scored on three terms:
 
 Every candidate is validated against the gate (1–140 characters, single
 line, non-blank, UTF-8) before it can win; ties break to the shorter
-line, so repeated runs always ship the same text.
+line, so repeated runs always ship the same text. The winning line is
+then re-validated against the gate and the winner benchmark — it must
+carry at least 3 concrete specifics, or the program fails with a clear
+error instead of shipping a weak line.
 
 ## Winner benchmark and how the line meets it
 
